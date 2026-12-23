@@ -1,0 +1,42 @@
+capture:
+  interface: null        # null selects the system default
+  bpf_filter: null       # needs libpcap/tcpdump
+  queue_size: 10000      # packets; overflow is counted as dropped
+  promiscuous: true
+pipeline:
+  workers: 0             # decoder processes; 0 = inline (fastest on few cores)
+  batch_size: 200
+  queue_size: 2000       # packets in flight between decode and analysis
+  tick_interval: 1.0
+tracking:
+  max_connections: 50000
+  max_flows: 100000
+  syn_timeout: 30
+  idle_timeout: 300
+  closed_timeout: 10
+  udp_flow_timeout: 60
+reassembly:
+  enabled: true
+  max_stream_bytes: 262144
+  max_pending_bytes: 131072
+  max_total_bytes: 67108864
+  idle_timeout: 120
+storage:
+  path: data/nexus.db
+  batch_size: 500
+  store_packets: true
+  retention_days: 7
+  max_packet_rows: 1000000
+detection:
+  enabled: true
+  rules:                 # every rule accepts enabled, window and cooldown (seconds)
+    port_scan: {window: 60, ports: 20, hosts: 20}
+    syn_flood: {window: 10, syns: 100, max_completion_ratio: 0.2}
+    connection_failures: {window: 60, failures: 15}
+    connection_rate: {window: 60, connections: 300}
+    abnormal_flags: {window: 60, count: 5}
+    traffic_spike: {factor: 5.0, warmup: 30, min_bytes_per_second: 1000000, alpha: 0.1}
+    dns_anomaly: {window: 60, label_length: 40, entropy: 3.8, unique_names: 10, nxdomain: 30}
+logging:
+  level: INFO
+  file: data/nexus.log   # null logs to stderr
