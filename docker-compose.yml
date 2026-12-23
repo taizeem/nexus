@@ -1,0 +1,11 @@
+services:
+  nexus:
+    build: .
+    network_mode: host            # required to see host interfaces (Linux)
+    cap_drop: [ALL]
+    cap_add: [NET_RAW, NET_ADMIN]
+    command: ["capture", "-c", "configs/default.yaml", "--no-dashboard"]
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    stop_grace_period: 20s
