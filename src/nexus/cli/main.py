@@ -6,6 +6,7 @@ import asyncio
 import cProfile
 import signal
 import sys
+from pathlib import Path
 
 from rich.console import Console
 
@@ -144,8 +145,8 @@ def main(argv: list[str] | None = None) -> int:
                 reports.export_csv(db, args.output, args.table)
             else:
                 fn = reports.alert_report if args.format == "alerts" else reports.traffic_summary
-                with open(args.output, "w") as fh:
-                    fh.write(fn(db))
+                Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+                Path(args.output).write_text(fn(db))
         finally:
             db.close()
         return 0

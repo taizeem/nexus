@@ -67,3 +67,11 @@ def test_broken_worker_falls_back_to_inline_decoding(capture):
 
     packets, errors = asyncio.run(scenario())
     assert len(packets) == 3 and errors == 1
+
+
+def test_report_exports_create_missing_directories(capture, tmp_path):
+    db = str(tmp_path / "n.db")
+    assert main(["analyze", capture, "--db", db]) == 0
+    for kind in ("alerts", "summary"):
+        out = tmp_path / "new" / "dir" / f"{kind}.txt"
+        assert main(["export", kind, "--db", db, "-o", str(out)]) == 0 and out.read_text()
